@@ -15,6 +15,9 @@ import java.util.Optional;
 
 public interface JobRepository extends JpaRepository<Job, Long> {
 
+    long countByRecruiterId(Long recruiterId);
+
+
     Page<Job> findByStatusOrderByPublishedAtDesc(JobStatus status, Pageable pageable);
 
     List<Job> findByRecruiterIdOrderByCreatedAtDesc(Long recruiterId);

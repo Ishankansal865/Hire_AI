@@ -22,6 +22,14 @@ public class AnthropicLlmClient implements LlmClient {
     private final HireAiProperties.Llm config;
     private final RestClient restClient;
 
+    private com.hireai.service.SettingsService settings;
+
+    /** Lets administrators switch the AI model off at run time (Admin → Settings). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setSettings(com.hireai.service.SettingsService settings) {
+        this.settings = settings;
+    }
+
     public AnthropicLlmClient(HireAiProperties properties) {
         this.config = properties.llm();
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
@@ -32,11 +40,17 @@ public class AnthropicLlmClient implements LlmClient {
                 .requestFactory(factory)
                 .defaultHeader("anthropic-version", API_VERSION)
                 .build();
-        log.info("LLM provider: anthropic, model={}, enabled={}", config.model(), isAvailable());
+        log.info("LLM provider: anthropic, model={}, API key configured={}", config.model(), isConfigured());
     }
 
     @Override
     public boolean isAvailable() {
+        return isConfigured() && (settings == null || settings.aiEnabled());
+    }
+
+    /** True when an API key is set, whether or not an administrator has switched the AI on. */
+    @Override
+    public boolean isConfigured() {
         return config.apiKey() != null && !config.apiKey().isBlank();
     }
 

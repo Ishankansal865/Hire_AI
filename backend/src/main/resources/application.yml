@@ -58,6 +58,11 @@ hireai:
   #   SPRING_MAIL_HOST=smtp.gmail.com  SPRING_MAIL_PORT=587
   #   SPRING_MAIL_USERNAME=you@gmail.com  SPRING_MAIL_PASSWORD=<16-character app password>  MAIL_FROM=you@gmail.com
   # Without SPRING_MAIL_HOST, HireAI only shows in-app notifications (bell icon).
+  # First administrator, created on start-up if there is none. Change the password after the first login.
+  admin:
+    email: ${ADMIN_EMAIL:admin@hireai.dev}
+    password: ${ADMIN_PASSWORD:password123}
+    full-name: ${ADMIN_NAME:HireAI Administrator}
   mail:
     from: ${MAIL_FROM:HireAI <no-reply@hireai.local>}
     app-url: ${APP_URL:http://localhost:5173}

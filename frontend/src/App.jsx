@@ -3,7 +3,7 @@ import Layout from './components/Layout.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
 import { SkeletonPage } from './components/Skeleton.jsx';
 import { Spinner } from './components/ui.jsx';
-import { isCandidate, isRecruiter, useAuth } from './context/AuthContext.jsx';
+import { isAdmin, isCandidate, isRecruiter, useAuth } from './context/AuthContext.jsx';
 
 // Landing
 import Landing from './pages/Landing/Landing.jsx';
@@ -39,6 +39,10 @@ import EvaluationDetail from './pages/InterviewEvaluation/EvaluationDetail.jsx';
 import Analytics from './pages/Analytics/Analytics.jsx';
 // Interview scheduling
 import Schedule from './pages/Schedule/Schedule.jsx';
+// Admin
+import AdminOverview from './pages/Admin/AdminOverview.jsx';
+import AdminUsers from './pages/Admin/AdminUsers.jsx';
+import AdminSettings from './pages/Admin/AdminSettings.jsx';
 
 function Require({ check, children }) {
   const { user, loading } = useAuth();
@@ -59,6 +63,7 @@ function ByRole({ recruiter, other }) {
 function Home() {
   const { user, loading } = useAuth();
   if (loading) return <SkeletonPage />;
+  if (isAdmin(user)) return <Navigate to="/admin" replace />;
   if (isRecruiter(user)) return <Navigate to="/dashboard" replace />;
   if (isCandidate(user)) return <Navigate to="/my/applications" replace />;
   return <Landing />;
@@ -67,6 +72,7 @@ function Home() {
 const R = page => <Require check={isRecruiter}>{page}</Require>;
 const C = page => <Require check={isCandidate}>{page}</Require>;
 const Any = page => <Require>{page}</Require>;
+const A = page => <Require check={isAdmin}>{page}</Require>;
 
 export default function App() {
   return (
@@ -103,6 +109,10 @@ export default function App() {
 
         <Route path="analytics" element={R(<Analytics />)} />
         <Route path="schedule" element={Any(<Schedule />)} />
+
+        <Route path="admin" element={A(<AdminOverview />)} />
+        <Route path="admin/users" element={A(<AdminUsers />)} />
+        <Route path="admin/settings" element={A(<AdminSettings />)} />
 
         <Route path="*" element={<div className="empty"><strong>Page not found</strong></div>} />
       </Route>

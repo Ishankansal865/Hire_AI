@@ -40,6 +40,7 @@ public class InterviewService {
     private final InterviewAgent interviewAgent;
     private final ApplicationEventPublisher events;
     private final HireAiProperties properties;
+    private final SettingsService settings;
 
     /** Pipeline step: schedule an interview once a candidate is shortlisted (idempotent). */
     @Transactional
@@ -49,7 +50,7 @@ public class InterviewService {
                 .orElseThrow(() -> ApiException.notFound("Application", applicationId));
         Interview i = new Interview();
         i.setApplication(app);
-        i.setMaxQuestions(properties.pipeline().interviewMaxQuestions());
+        i.setMaxQuestions(settings.interviewMaxQuestions());
         interviews.save(i);
         log.info("Interview {} scheduled for application {}", i.getId(), applicationId);
     }

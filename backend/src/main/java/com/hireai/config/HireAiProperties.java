@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.util.List;
 
 @ConfigurationProperties(prefix = "hireai")
-public record HireAiProperties(Jwt jwt, Storage storage, Llm llm, Pipeline pipeline, Cors cors, Mail mail) {
+public record HireAiProperties(Jwt jwt, Storage storage, Llm llm, Pipeline pipeline, Cors cors, Mail mail, Admin admin) {
 
     public record Jwt(String secret, long expirationMinutes) {}
 
@@ -27,4 +27,7 @@ public record HireAiProperties(Jwt jwt, Storage storage, Llm llm, Pipeline pipel
      * @param timeZone time zone used to write interview times in e-mails
      */
     public record Mail(String from, String appUrl, String timeZone) {}
+
+    /** First administrator account, created on start-up when no administrator exists yet. */
+    public record Admin(String email, String password, String fullName) {}
 }

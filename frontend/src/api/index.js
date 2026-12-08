@@ -92,3 +92,13 @@ export const notificationsApi = {
   read: id => http.post(`/api/notifications/${id}/read`),
   readAll: () => http.post('/api/notifications/read-all'),
 };
+
+export const adminApi = {
+  overview: () => http.get('/api/admin/overview'),
+  users: () => http.get('/api/admin/users'),
+  createUser: body => http.post('/api/admin/users', body),
+  updateUser: (id, body) => http.put(`/api/admin/users/${id}`, body),
+  resetPassword: (id, password) => http.post(`/api/admin/users/${id}/reset-password`, { password }),
+  settings: () => http.get('/api/admin/settings'),
+  saveSettings: body => http.put('/api/admin/settings', body),
+};

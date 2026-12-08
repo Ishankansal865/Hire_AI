@@ -35,6 +35,7 @@ public class JobService {
     private final JobAgent jobAgent;
     private final ApplicationEventPublisher events;
     private final HireAiProperties properties;
+    private final SettingsService settings;
 
     @Transactional
     public JobResponse create(Long recruiterId, CreateJobRequest req) {
@@ -55,7 +56,7 @@ public class JobService {
         job.setRequiredSkills(req.requiredSkills() == null ? new ArrayList<>() : new ArrayList<>(req.requiredSkills()));
         job.setAutoPublish(req.autoPublish() == null || req.autoPublish());
         job.setShortlistThreshold(req.shortlistThreshold() != null
-                ? req.shortlistThreshold() : properties.pipeline().defaultShortlistThreshold());
+                ? req.shortlistThreshold() : settings.defaultShortlistThreshold());
         job.setStatus(JobStatus.PROCESSING);
         jobs.save(job);
         events.publishEvent(new PipelineEvents.JobCreated(job.getId()));

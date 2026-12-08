@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { applicationsApi, candidatesApi, jobsApi } from '../api/index.js';
-import { isCandidate, isRecruiter, useAuth } from '../context/AuthContext.jsx';
+import { isAdmin, isCandidate, isRecruiter, useAuth } from '../context/AuthContext.jsx';
 import { useUi } from '../context/UiContext.jsx';
 import Icon from './Icon.jsx';
 import { Avatar } from './ui.jsx';
@@ -14,6 +14,9 @@ const RECRUITER_PAGES = [
 const CANDIDATE_PAGES = [
   ['Find jobs', '/jobs', 'briefcase'], ['My applications', '/my/applications', 'inbox'],
   ['AI Interview', '/interviews', 'mic'], ['Resume Analyzer', '/resume-analyzer', 'file'],
+];
+const ADMIN_PAGES = [
+  ['Admin overview', '/admin', 'dashboard'], ['Manage users', '/admin/users', 'users'], ['Platform settings', '/admin/settings', 'settings'], ['Job board', '/jobs', 'briefcase'],
 ];
 const PUBLIC_PAGES = [['Find jobs', '/jobs', 'briefcase'], ['Log in', '/login', 'user'], ['Create account', '/register', 'sparkles'], ['Home', '/', 'zap']];
 
@@ -54,7 +57,7 @@ export default function CommandPalette() {
   }, [paletteOpen, user]);
 
   const items = useMemo(() => {
-    const pages = (isRecruiter(user) ? RECRUITER_PAGES : isCandidate(user) ? CANDIDATE_PAGES : PUBLIC_PAGES)
+    const pages = (isAdmin(user) ? ADMIN_PAGES : isRecruiter(user) ? RECRUITER_PAGES : isCandidate(user) ? CANDIDATE_PAGES : PUBLIC_PAGES)
       .map(([label, to, icon]) => ({ group: 'Go to', label, to, icon }));
     const actions = [{ group: 'Actions', label: isDark ? 'Switch to light mode' : 'Switch to dark mode', action: toggleTheme, icon: isDark ? 'sun' : 'moon' }];
     const q = query.trim().toLowerCase();
