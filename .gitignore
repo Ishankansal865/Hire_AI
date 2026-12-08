@@ -1,0 +1,31 @@
+# Backend
+backend/target/
+/backend/storage/
+backend/.env
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+# IDEs
+*.iml
+.idea/
+.vscode/
+backend/storage*/
+backend/pom-offline.xml
+
+# Secrets - never commit these
+mail-settings.bat
+*.env
+!*.env.example
+
+# Local backups and update archives (not part of the source code)
+backups/
+frontend-backup-*/
+frontend-src-backup-*/
+*.tgz
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

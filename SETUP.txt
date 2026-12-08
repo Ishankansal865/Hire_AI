@@ -1,0 +1,35 @@
+HireAI - QUICK SETUP (Windows)
+==============================
+
+1. INSTALL THESE ONCE (skip any you already have)
+   - Java JDK 17   : https://adoptium.net  (tick "Set JAVA_HOME" in the installer)
+   - Maven         : https://maven.apache.org/download.cgi -> Binary zip archive.
+                     Unzip to C:\Program Files\Maven, then add  C:\Program Files\Maven\apache-maven-3.9.x\bin
+                     to the Path environment variable. Open a NEW terminal and check:  mvn -v
+   - Node.js (LTS) : https://nodejs.org
+
+2. RUN HireAI
+   Double-click  start-hireai.bat
+   It checks the tools, installs the frontend packages, starts the backend and frontend in two windows,
+   creates demo accounts and opens http://localhost:5173 in your browser.
+   This uses the built-in H2 database, so PostgreSQL is NOT needed.
+
+   Demo logins (password: password123)
+     Recruiter : recruiter@hireai.dev
+     Candidate : candidate@hireai.dev
+
+3. (OPTIONAL) USE POSTGRESQL INSTEAD
+   a) Right-click setup-postgres.bat -> Run as administrator  (one time)
+   b) Run in a terminal:  start-hireai.bat postgres
+   Tables are created automatically the first time the backend starts.
+
+4. (OPTIONAL) USE THE AI MODEL
+   Without a key, HireAI uses its built-in rules and every feature works.
+   To use Claude: set an environment variable ANTHROPIC_API_KEY with your key, then start HireAI again.
+
+TO STOP: close the "HireAI backend" and "HireAI frontend" windows.
+
+PROBLEMS?
+   Port 8080/5173 in use      -> an old window is still running; close it.
+   'mvn' is not recognized    -> Maven is not on Path; open a new terminal after fixing it.
+   Backend window shows errors -> send a screenshot of the last lines.
