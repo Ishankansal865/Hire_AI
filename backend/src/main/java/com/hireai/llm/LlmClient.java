@@ -9,6 +9,11 @@ public interface LlmClient {
     /** False when no API key is configured; agents then use deterministic fallbacks. */
     boolean isAvailable();
 
+    /** True when credentials are configured (an administrator may still have switched the AI off). */
+    default boolean isConfigured() {
+        return isAvailable();
+    }
+
     String complete(String systemPrompt, String userPrompt, int maxTokens);
 
     default String complete(String systemPrompt, String userPrompt) {

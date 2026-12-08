@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { isCandidate, isRecruiter, useAuth } from '../context/AuthContext.jsx';
+import { isAdmin, isCandidate, isRecruiter, useAuth } from '../context/AuthContext.jsx';
 import { useUi } from '../context/UiContext.jsx';
 import { humanize } from '../utils/format.js';
 import Icon from './Icon.jsx';
@@ -21,6 +21,11 @@ const RECRUITER_NAV = [
 const CANDIDATE_NAV = [
   ['Find work', [['/jobs', 'Jobs', 'briefcase'], ['/my/applications', 'My applications', 'inbox'], ['/schedule', 'My interviews', 'calendar']]],
   ['AI tools', [['/interviews', 'AI Interview', 'mic'], ['/resume-analyzer', 'Resume Analyzer', 'file']]],
+];
+
+const ADMIN_NAV = [
+  ['Administration', [['/admin', 'Overview', 'dashboard'], ['/admin/users', 'Users', 'users'], ['/admin/settings', 'Settings', 'settings']]],
+  ['Explore', [['/jobs', 'Job board', 'briefcase']]],
 ];
 
 const PUBLIC_NAV = [['Explore', [['/jobs', 'Jobs', 'briefcase']]]];
@@ -59,7 +64,7 @@ export default function Layout() {
     return <Outlet />;
   }
 
-  const nav = isRecruiter(user) ? RECRUITER_NAV : isCandidate(user) ? CANDIDATE_NAV : PUBLIC_NAV;
+  const nav = isAdmin(user) ? ADMIN_NAV : isRecruiter(user) ? RECRUITER_NAV : isCandidate(user) ? CANDIDATE_NAV : PUBLIC_NAV;
 
   return (
     <div className="shell">
@@ -76,7 +81,7 @@ export default function Layout() {
             <div className="side-section">{section}</div>
             <nav className="side-nav">
               {links.map(([to, label, icon]) => (
-                <NavLink key={to} to={to} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}>
+                <NavLink key={to} to={to} end={to === '/admin'} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}>
                   <Icon name={icon} size={18} />{label}
                 </NavLink>
               ))}

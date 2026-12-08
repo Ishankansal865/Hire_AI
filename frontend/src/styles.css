@@ -867,3 +867,33 @@ a.person-name:hover { color: var(--accent-text); }
   .sched-card { flex-wrap: wrap; }
   .sched-actions { max-width: none; justify-content: flex-start; width: 100%; }
 }
+
+/* ---------- admin ---------- */
+.text-bad { color: var(--bad); }
+.text-warn { color: var(--warn); }
+.toolbar { margin-bottom: 18px; align-items: center; }
+.admin-search { margin: 0; min-width: 260px; }
+.seg-count { font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+.seg-btn.active .seg-count { background: var(--accent-soft); color: var(--accent-text); }
+.table-scroll { overflow-x: auto; }
+.table .actions-end { justify-content: flex-end; flex-wrap: nowrap; }
+.row-disabled td { opacity: .6; }
+.row-disabled td:last-child { opacity: 1; }
+.kv-list li { padding: 10px 0; font-size: 14px; }
+.kv-list li strong { text-align: right; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.setting-row:first-child { padding-top: 0; }
+.setting-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.setting-row > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.setting-num input { width: 86px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: right; }
+.setting-num input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.switch { position: relative; flex: none; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch-track { display: block; width: 46px; height: 26px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); transition: background .2s; position: relative; }
+.switch-thumb { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: transform .2s; }
+.switch input:checked + .switch-track { background: var(--accent); border-color: var(--accent); }
+.switch input:checked + .switch-track .switch-thumb { transform: translateX(20px); }
+.switch input:focus-visible + .switch-track { box-shadow: 0 0 0 3px var(--accent-soft); }
+@media (max-width: 900px) { .admin-search { min-width: 0; width: 100%; max-width: none; } .toolbar .grow { display: none; } }
+.admin-users td:not(:first-child) { white-space: nowrap; }
+.setting-num { flex-wrap: nowrap; white-space: nowrap; }

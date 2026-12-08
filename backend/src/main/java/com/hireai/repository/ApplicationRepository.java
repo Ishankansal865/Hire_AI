@@ -9,6 +9,9 @@ import java.util.List;
 
 public interface ApplicationRepository extends JpaRepository<Application, Long> {
 
+    long countByCandidateUserId(Long userId);
+
+
     boolean existsByJobIdAndCandidateId(Long jobId, Long candidateId);
 
     List<Application> findByCandidateIdOrderByCreatedAtDesc(Long candidateId);

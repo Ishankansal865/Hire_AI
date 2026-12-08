@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
+
 /** A login account: recruiter, candidate or admin. Candidates also get a {@link Candidate} profile. */
 @Getter
 @Setter
@@ -29,4 +31,14 @@ public class User extends BaseEntity {
 
     private String company;
     private String phone;
+
+    /** False when an administrator has disabled the account. Null (older rows) counts as enabled. */
+    @Column(columnDefinition = "boolean default true")
+    private Boolean enabled = true;
+
+    private Instant lastLoginAt;
+
+    public boolean isActive() {
+        return enabled == null || enabled;
+    }
 }

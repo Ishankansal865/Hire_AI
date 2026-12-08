@@ -44,7 +44,7 @@ public class NotificationService {
     public NotificationPage list(Long userId, int limit) {
         var items = notifications.findByUserIdOrderByCreatedAtDesc(userId, PageRequest.of(0, Math.max(1, Math.min(limit, 100))))
                 .stream().map(NotificationView::from).toList();
-        return new NotificationPage(notifications.countByUserIdAndReadAtIsNull(userId), emailService.isConfigured(), items);
+        return new NotificationPage(notifications.countByUserIdAndReadAtIsNull(userId), emailService.isActive(), items);
     }
 
     @Transactional

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { isRecruiter, useAuth } from '../../context/AuthContext.jsx';
+import { isAdmin, isRecruiter, useAuth } from '../../context/AuthContext.jsx';
 import { ErrorBox } from '../../components/ui.jsx';
 import AuthLayout from './AuthLayout.jsx';
 import { useUi } from '../../context/UiContext.jsx';
@@ -23,7 +23,7 @@ export default function Login() {
     try {
       const user = await login(email, password);
       toast.success(`Welcome back, ${user.fullName.split(' ')[0]}!`);
-      navigate(location.state?.from ?? (isRecruiter(user) ? '/dashboard' : '/my/applications'), { replace: true });
+      navigate(location.state?.from ?? (isAdmin(user) ? '/admin' : isRecruiter(user) ? '/dashboard' : '/my/applications'), { replace: true });
     } catch (err) {
       setError(err.status === 401 ? new Error('Wrong email or password.') : err);
     } finally {

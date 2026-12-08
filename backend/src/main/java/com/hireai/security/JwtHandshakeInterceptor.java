@@ -20,7 +20,7 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
     public static final String ATTR_USER = "authUser";
     public static final String ATTR_INTERVIEW_ID = "interviewId";
 
-    private final JwtService jwtService;
+    private final AccountGuard accountGuard;
 
     @Override
     public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response,
@@ -28,7 +28,7 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
         var params = UriComponentsBuilder.fromUri(request.getURI()).build().getQueryParams();
         String token = params.getFirst("token");
         String interviewId = params.getFirst("interviewId") != null ? params.getFirst("interviewId") : params.getFirst("sessionId");
-        Optional<AuthUser> user = token == null ? Optional.empty() : jwtService.parse(token);
+        Optional<AuthUser> user = token == null ? Optional.empty() : accountGuard.resolve(token);
         if (user.isEmpty() || interviewId == null || !interviewId.matches("\\d+")) {
             response.setStatusCode(HttpStatus.UNAUTHORIZED);
             return false;

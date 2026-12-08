@@ -29,6 +29,10 @@ public interface AgentRunRepository extends JpaRepository<AgentRun, Long> {
             """)
     List<AgentStats> aggregateStats(@Param("fallback") AgentRunStatus fallback, @Param("failed") AgentRunStatus failed);
 
+    List<AgentRun> findTop25ByOrderByCreatedAtDesc();
+
+    long countByStatus(AgentRunStatus status);
+
     default List<AgentStats> aggregateStats() {
         return aggregateStats(AgentRunStatus.FALLBACK, AgentRunStatus.FAILED);
     }

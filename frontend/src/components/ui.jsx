@@ -13,6 +13,8 @@ const TONE = {
   // interview
   SCHEDULED: 'accent', IN_PROGRESS: 'warn', COMPLETED: 'good', CANCELLED: 'muted',
   // decision
+  // agent runs and accounts
+  SUCCESS: 'good', FALLBACK: 'warn', FAILED: 'bad', ADMIN: 'accent', RECRUITER: 'info', CANDIDATE: 'muted',
   STRONG_HIRE: 'good', HIRE: 'good', HOLD: 'warn', NO_HIRE: 'bad',
 };
 

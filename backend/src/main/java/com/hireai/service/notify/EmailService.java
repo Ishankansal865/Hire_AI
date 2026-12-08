@@ -23,10 +23,13 @@ public class EmailService {
 
     private final ObjectProvider<JavaMailSender> mailSender;
     private final HireAiProperties properties;
+    private final com.hireai.service.SettingsService settings;
 
-    public EmailService(ObjectProvider<JavaMailSender> mailSender, HireAiProperties properties) {
+    public EmailService(ObjectProvider<JavaMailSender> mailSender, HireAiProperties properties,
+                        com.hireai.service.SettingsService settings) {
         this.mailSender = mailSender;
         this.properties = properties;
+        this.settings = settings;
     }
 
     /** An e-mail: subject, paragraphs of text, an optional button and an optional calendar invite. */
@@ -36,11 +39,21 @@ public class EmailService {
         }
     }
 
+    /** An SMTP server is configured. */
     public boolean isConfigured() {
         return mailSender.getIfAvailable() != null;
     }
 
+    /** E-mails actually go out: SMTP configured and not switched off by an administrator. */
+    public boolean isActive() {
+        return isConfigured() && settings.emailEnabled();
+    }
+
     public EmailStatus send(String to, String recipientName, Email email) {
+        if (!settings.emailEnabled()) {
+            log.info("E-mail not sent (switched off in Admin settings) to {}: {}", to, email.subject());
+            return EmailStatus.DISABLED;
+        }
         JavaMailSender sender = mailSender.getIfAvailable();
         if (sender == null) {
             log.info("E-mail not sent (no SMTP server configured) to {}: {}", to, email.subject());

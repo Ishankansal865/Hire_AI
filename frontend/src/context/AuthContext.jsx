@@ -43,5 +43,6 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-export const isRecruiter = user => user && (user.role === 'RECRUITER' || user.role === 'ADMIN');
+export const isRecruiter = user => user && user.role === 'RECRUITER';
+export const isAdmin = user => user && user.role === 'ADMIN';
 export const isCandidate = user => user && user.role === 'CANDIDATE';
