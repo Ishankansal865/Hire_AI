@@ -106,6 +106,9 @@ class HiringFlowIntegrationTest {
         JsonNode transcript = call(get("/api/interviews/" + interviewId + "/transcript"), recruiter, 200);
         assertThat(transcript.get("questions").size()).isEqualTo(6);
         assertThat(transcript.get("questions").get(0).get("score").isNull()).isFalse();
+        // No activity was reported for these answers: shown as not recorded, never as suspicious
+        assertThat(transcript.get("questions").get(0).get("integrity").get("recorded").asBoolean()).isFalse();
+        assertThat(transcript.get("questions").get(0).get("integrity").get("signals").size()).isZero();
 
         // Recruiter screens: candidates, resume analyzer, AI matching, evaluations
         assertThat(call(get("/api/candidates"), recruiter, 200).size()).isEqualTo(2);

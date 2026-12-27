@@ -5,6 +5,7 @@ import { pct, score } from '../../utils/format.js';
 import { Badge, BulletList, Card, ErrorBox, PageHeader, ScoreBar, ScoreRing } from '../../components/ui.jsx';
 import { SkeletonPage } from '../../components/Skeleton.jsx';
 import QAList from '../../components/QAList.jsx';
+import IntegrityReport from '../../components/IntegrityReport.jsx';
 import { Radar } from '../../components/Charts.jsx';
 
 export default function EvaluationDetail() {
@@ -65,6 +66,8 @@ export default function EvaluationDetail() {
           )}
         </Card>
       </div>
+
+      <IntegrityReport questions={d.questions} />
 
       <Card title="Question-by-question feedback" icon="mic"><QAList questions={d.questions} /></Card>
     </>

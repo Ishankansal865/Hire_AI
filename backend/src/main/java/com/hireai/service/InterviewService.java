@@ -73,7 +73,7 @@ public class InterviewService {
     }
 
     @Transactional
-    public InterviewState answer(Long interviewId, Long userId, String content) {
+    public InterviewState answer(Long interviewId, Long userId, String content, AnswerSignals signals) {
         Interview i = findForCandidate(interviewId, userId);
         if (i.getStatus() != InterviewStatus.IN_PROGRESS) throw ApiException.conflict("Interview is not in progress");
         InterviewQuestion open = i.openQuestion();
@@ -83,6 +83,7 @@ public class InterviewService {
         a.setQuestion(open);
         a.setContent(content.trim());
         a.setAnsweredAt(Instant.now());
+        recordSignals(a, signals);
         open.setAnswer(a);
 
         if (i.answeredCount() >= i.getMaxQuestions()) {
@@ -138,6 +139,18 @@ public class InterviewService {
                     i.getStartedAt(), i.getEndedAt(), e == null ? null : e.getId(), e == null ? null : e.getOverallScore());
         }).toList();
     }
+
+    /** Values come from the browser, so keep them within sensible limits. */
+    private static void recordSignals(InterviewAnswer a, AnswerSignals s) {
+        if (s == null) return;
+        a.setPasteCount(clamp(s.pasteCount(), 1000));
+        a.setPastedChars(clamp(s.pastedChars(), 1_000_000));
+        a.setLeaveCount(clamp(s.leaveCount(), 1000));
+        a.setAwaySeconds(clamp(s.awaySeconds(), 7 * 24 * 3600));
+        a.setVoiceUsed(s.voiceUsed());
+    }
+
+    private static int clamp(int v, int max) { return Math.max(0, Math.min(max, v)); }
 
     private void askNext(Interview i) {
         Application app = i.getApplication();

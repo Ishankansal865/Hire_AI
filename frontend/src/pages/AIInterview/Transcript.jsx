@@ -4,6 +4,7 @@ import { useLoad } from '../../hooks/useLoad.js';
 import { Badge, Card, ErrorBox, PageHeader } from '../../components/ui.jsx';
 import { SkeletonPage } from '../../components/Skeleton.jsx';
 import QAList from '../../components/QAList.jsx';
+import IntegrityReport from '../../components/IntegrityReport.jsx';
 
 export default function Transcript() {
   const { id } = useParams();
@@ -19,6 +20,7 @@ export default function Transcript() {
       <PageHeader title={`Interview: ${t.candidateName}`} subtitle={t.jobTitle}
         back={{ to: '/interviews', label: 'AI Interview' }} actions={<Badge value={t.status} />} />
       {t.status === 'IN_PROGRESS' && <div className="alert alert-info"><span className="spinner spinner-inline" /> The interview is happening now. This page updates automatically.</div>}
+      <IntegrityReport questions={t.questions} />
       <Card title="🎤 Transcript"><QAList questions={t.questions} /></Card>
     </>
   );

@@ -5,6 +5,7 @@ import { interviewSocketUrl } from '../../api/client.js';
 import { humanize } from '../../utils/format.js';
 import { ErrorBox, PageHeader, Spinner } from '../../components/ui.jsx';
 import Icon from '../../components/Icon.jsx';
+import { useIntegrity } from '../../hooks/useIntegrity.js';
 import { useDictation, useSpeaker, VOICE_LANGUAGES } from '../../hooks/useVoice.js';
 import { useUi } from '../../context/UiContext.jsx';
 
@@ -46,7 +47,11 @@ export default function InterviewRoom() {
   });
   const speaker = useSpeaker();
   const { speak, stop: stopSpeaking } = speaker;
-  const dictation = useDictation({ lang, onText: text => setAnswer(a => joinText(a, text)) });
+  const integrity = useIntegrity(id, phase === 'live' ? state?.questionNumber : null);
+  const dictation = useDictation({
+    lang,
+    onText: text => { integrity.markVoice(); setAnswer(a => joinText(a, text)); },
+  });
   const { cancel: cancelDictation } = dictation;
   const spokenQ = useRef(0);
 
@@ -136,17 +141,17 @@ export default function InterviewRoom() {
     dictation.start();
   }
 
-  const send = useCallback(async (type, content) => {
+  const send = useCallback(async (type, content, signals) => {
     setError(null);
     const ws = wsRef.current;
     if (mode === 'ws' && ws?.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(content == null ? { type } : { type, content }));
+      ws.send(JSON.stringify(content == null ? { type } : { type, content, signals }));
       return true;
     }
     setThinking(true);
     try {
       const s = type === 'START' ? await interviewsApi.start(id)
-        : type === 'ANSWER' ? await interviewsApi.answer(id, content)
+        : type === 'ANSWER' ? await interviewsApi.answer(id, content, signals)
           : await interviewsApi.finish(id);
       handleState(s);
       return true;
@@ -161,11 +166,12 @@ export default function InterviewRoom() {
     e?.preventDefault();
     const text = joinText(answer, dictation.interim).trim(); // include words still being recognised
     if (!text || thinking) return;
+    if (dictation.interim) integrity.markVoice();
     cancelDictation();
     stopSpeaking();
     setMessages(m => [...m, { from: 'me', text }]);
     setAnswer('');
-    const ok = await send('ANSWER', text);
+    const ok = await send('ANSWER', text, integrity.snapshot());
     if (!ok) { setAnswer(text); setMessages(m => m.slice(0, -1)); }
   }
 
@@ -204,11 +210,12 @@ export default function InterviewRoom() {
           <h2>Ready when you are</h2>
           <p>You'll be asked about {total || 'a few'} questions, one at a time. The interviewer adapts its follow-up questions to your answers.</p>
           <ul className="bullets">
-            <li>Take your time. There's no timer on each question.</li>
+            <li>Take your time. There's no time limit on each question.</li>
             <li>Give concrete examples from your own work where you can.</li>
             {dictation.supported
               ? <li>Speak or type your answers. You can edit the text before you send it. Only the text is sent to HireAI, but your browser may use its own online speech service to recognise your voice.</li>
               : <li>Type your answers. Voice answers are not available in this browser; try Chrome or Edge if you would like to speak.</li>}
+            <li>Please answer in your own words, without other tabs or tools. We note when text is pasted, when you leave this page and how long each answer takes, and share that with the recruiter. It does not change your score.</li>
             <li>If you lose connection, come back to this page and you'll pick up where you left off.</li>
           </ul>
           {voiceSettings}
@@ -254,7 +261,7 @@ export default function InterviewRoom() {
           {phase === 'live' && (
             <form className="chat-input" onSubmit={submitAnswer}>
               <textarea rows={4} value={answer} placeholder={dictation.supported ? 'Speak or type your answer… (Ctrl+Enter to send)' : 'Type your answer… (Ctrl+Enter to send)'}
-                onChange={e => setAnswer(e.target.value)} maxLength={MAX_ANSWER}
+                onChange={e => setAnswer(e.target.value)} maxLength={MAX_ANSWER} {...integrity.inputProps}
                 onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitAnswer(e); }} />
               {dictation.supported && (
                 <button type="button" className={`btn voice-mic ${dictation.listening ? 'is-listening' : ''}`}
@@ -265,6 +272,7 @@ export default function InterviewRoom() {
               <button className="btn btn-primary" disabled={!(answer.trim() || dictation.interim) || thinking}>Send</button>
             </form>
           )}
+          {phase === 'live' && <p className="chat-note">Pasted text, leaving this page and answer times are shared with the recruiter.</p>}
         </div>
       )}
 

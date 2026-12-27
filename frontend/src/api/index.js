@@ -62,7 +62,7 @@ export const interviewsApi = {
   mine: () => http.get('/api/interviews/mine'),
   state: id => http.get(`/api/interviews/${id}`),
   start: id => http.post(`/api/interviews/${id}/start`),
-  answer: (id, answer) => http.post(`/api/interviews/${id}/answers`, { answer }),
+  answer: (id, answer, signals) => http.post(`/api/interviews/${id}/answers`, { answer, signals }),
   finish: id => http.post(`/api/interviews/${id}/finish`),
   transcript: id => http.get(`/api/interviews/${id}/transcript`),
 };
