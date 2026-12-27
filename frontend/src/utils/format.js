@@ -13,6 +13,14 @@ export const date = v => (v ? new Date(v).toLocaleDateString(undefined, { day: '
 
 export const dateTime = v => (v ? new Date(v).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–');
 
+/** "45s", "2m 05s", "1h 10m". */
+export const duration = s => {
+  if (s == null) return '–';
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+  return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+};
+
 export const experience = (min, max) => {
   if (min == null && max == null) return null;
   if (max == null) return `${min}+ yrs`;

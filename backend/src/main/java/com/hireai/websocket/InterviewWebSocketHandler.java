@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hireai.exception.ApiException;
 import com.hireai.entity.enums.Role;
+import com.hireai.dto.InterviewDtos.AnswerSignals;
 import com.hireai.dto.InterviewDtos.InterviewState;
 import com.hireai.service.InterviewService;
 import com.hireai.security.AuthUser;
@@ -23,7 +24,7 @@ import java.util.Map;
 /**
  * 🎤 Real-time AI interview over WebSocket.
  *
- * Client → server:  {"type":"START"} | {"type":"ANSWER","content":"..."} | {"type":"FINISH"}
+ * Client → server:  {"type":"START"} | {"type":"ANSWER","content":"...","signals":{...}} | {"type":"FINISH"}
  * Server → client:  {"type":"THINKING"} | {"type":"QUESTION", ...state} | {"type":"COMPLETED", ...state}
  *                   | {"type":"ERROR","message":"..."}
  */
@@ -63,7 +64,7 @@ public class InterviewWebSocketHandler extends TextWebSocketHandler {
                 case "ANSWER" -> {
                     String content = msg.path("content").asText("");
                     if (content.isBlank()) throw ApiException.badRequest("Answer cannot be empty");
-                    yield interviewService.answer(interviewId, user.id(), content);
+                    yield interviewService.answer(interviewId, user.id(), content, signals(msg.path("signals")));
                 }
                 case "FINISH" -> interviewService.finish(interviewId, user.id());
                 default -> throw ApiException.badRequest("Unknown message type: " + type);
@@ -75,6 +76,17 @@ public class InterviewWebSocketHandler extends TextWebSocketHandler {
         } catch (Exception e) {
             log.error("Interview WS error on interview {}", interviewId, e);
             sendError(ws, "Something went wrong, please retry");
+        }
+    }
+
+    /** Signals are optional extras: a malformed value must never cost the candidate their answer. */
+    private AnswerSignals signals(JsonNode node) {
+        if (!node.isObject()) return null;
+        try {
+            return mapper.treeToValue(node, AnswerSignals.class);
+        } catch (Exception e) {
+            log.warn("Ignoring unreadable answer signals: {}", e.getMessage());
+            return null;
         }
     }
 

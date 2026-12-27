@@ -29,4 +29,11 @@ public class InterviewAnswer extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String feedback;
+
+    // How the answer was given, reported by the candidate's browser. Null when nothing was reported.
+    private Integer pasteCount;
+    private Integer pastedChars;
+    private Integer leaveCount;
+    private Integer awaySeconds;
+    private Boolean voiceUsed;
 }

@@ -48,7 +48,7 @@ public class InterviewController {
     @PostMapping("/{id}/answers")
     @PreAuthorize("hasRole('CANDIDATE')")
     public InterviewState answer(@PathVariable Long id, @Valid @RequestBody AnswerRequest request) {
-        return interviewService.answer(id, CurrentUser.id(), request.answer());
+        return interviewService.answer(id, CurrentUser.id(), request.answer(), request.signals());
     }
 
     @PostMapping("/{id}/finish")
