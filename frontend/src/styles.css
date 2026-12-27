@@ -897,3 +897,18 @@ a.person-name:hover { color: var(--accent-text); }
 @media (max-width: 900px) { .admin-search { min-width: 0; width: 100%; max-width: none; } .toolbar .grow { display: none; } }
 .admin-users td:not(:first-child) { white-space: nowrap; }
 .setting-num { flex-wrap: nowrap; white-space: nowrap; }
+
+/* ---------- Voice interview ---------- */
+.voice-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 13px; color: var(--text-2); }
+.voice-settings label { display: inline-flex; align-items: center; gap: 8px; }
+.voice-settings select { padding: 5px 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+.voice-replay { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; }
+.voice-replay:disabled { opacity: .5; cursor: not-allowed; }
+.voice-status { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-2); }
+.voice-status-error { color: var(--bad); background: var(--bad-soft); }
+.voice-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); animation: pulse 1.2s infinite; }
+.voice-mic.is-listening { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+@media (max-width: 600px) {
+  .chat-input { flex-wrap: wrap; }
+  .chat-input textarea { flex-basis: 100%; }
+}

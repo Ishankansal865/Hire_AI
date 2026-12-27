@@ -4,12 +4,25 @@ import { interviewsApi } from '../../api/index.js';
 import { interviewSocketUrl } from '../../api/client.js';
 import { humanize } from '../../utils/format.js';
 import { ErrorBox, PageHeader, Spinner } from '../../components/ui.jsx';
+import Icon from '../../components/Icon.jsx';
+import { useDictation, useSpeaker, VOICE_LANGUAGES } from '../../hooks/useVoice.js';
 import { useUi } from '../../context/UiContext.jsx';
 
+const MAX_ANSWER = 10000;
+const joinText = (a, b) => (!b ? a : !a || /\s$/.test(a) ? a + b : `${a} ${b}`).slice(0, MAX_ANSWER);
+
+// Voice preferences are remembered in this browser only.
+function readPref(key, fallback) {
+  try { return localStorage.getItem(`hireai.voice.${key}`) ?? fallback; } catch { return fallback; }
+}
+function savePref(key, value) {
+  try { localStorage.setItem(`hireai.voice.${key}`, value); } catch { /* storage unavailable */ }
+}
 
 /**
  * Real-time AI interview. Uses the WebSocket at /ws/interview and falls back to
- * the REST endpoints if the socket can't connect.
+ * the REST endpoints if the socket can't connect. Questions can be read aloud and answers
+ * spoken where the browser supports it; typing always works.
  */
 export default function InterviewRoom() {
   const { toast, confirm } = useUi();
@@ -25,6 +38,17 @@ export default function InterviewRoom() {
   const wsRef = useRef(null);
   const lastQ = useRef(0);
   const bottomRef = useRef(null);
+
+  const [readAloud, setReadAloud] = useState(() => readPref('readAloud', 'on') === 'on');
+  const [lang, setLang] = useState(() => {
+    const saved = readPref('lang', navigator.language);
+    return VOICE_LANGUAGES.some(l => l.value === saved) ? saved : 'en-IN';
+  });
+  const speaker = useSpeaker();
+  const { speak, stop: stopSpeaking } = speaker;
+  const dictation = useDictation({ lang, onText: text => setAnswer(a => joinText(a, text)) });
+  const { cancel: cancelDictation } = dictation;
+  const spokenQ = useRef(0);
 
   const handleState = useCallback(s => {
     setState(s);
@@ -82,6 +106,36 @@ export default function InterviewRoom() {
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, thinking]);
 
+  // Read each new question aloud once.
+  const question = phase === 'live' ? messages.findLast(m => m.from === 'ai') : null;
+  useEffect(() => {
+    if (!question || spokenQ.current === question.n) return;
+    spokenQ.current = question.n;
+    if (readAloud) speak(question.text, lang);
+  }, [question, readAloud, lang, speak]);
+
+  // Close the microphone and stop talking when the interview ends.
+  useEffect(() => {
+    if (phase === 'completed') { stopSpeaking(); cancelDictation(); }
+  }, [phase, stopSpeaking, cancelDictation]);
+
+  function toggleReadAloud(e) {
+    setReadAloud(e.target.checked);
+    savePref('readAloud', e.target.checked ? 'on' : 'off');
+    if (!e.target.checked) stopSpeaking();
+  }
+
+  function changeLang(e) {
+    setLang(e.target.value);
+    savePref('lang', e.target.value);
+  }
+
+  function toggleMic() {
+    if (dictation.listening) { dictation.stop(); return; }
+    stopSpeaking(); // otherwise the microphone would pick up the question
+    dictation.start();
+  }
+
   const send = useCallback(async (type, content) => {
     setError(null);
     const ws = wsRef.current;
@@ -105,8 +159,10 @@ export default function InterviewRoom() {
 
   async function submitAnswer(e) {
     e?.preventDefault();
-    const text = answer.trim();
+    const text = joinText(answer, dictation.interim).trim(); // include words still being recognised
     if (!text || thinking) return;
+    cancelDictation();
+    stopSpeaking();
     setMessages(m => [...m, { from: 'me', text }]);
     setAnswer('');
     const ok = await send('ANSWER', text);
@@ -120,6 +176,19 @@ export default function InterviewRoom() {
 
   const total = state?.totalQuestions ?? 0;
   const n = state?.questionNumber ?? 0;
+
+  const voiceSettings = (speaker.supported || dictation.supported) && (
+    <div className="voice-settings">
+      {speaker.supported && (
+        <label><input type="checkbox" checked={readAloud} onChange={toggleReadAloud} /> Read questions aloud</label>
+      )}
+      <label>Accent
+        <select value={lang} onChange={changeLang} disabled={dictation.listening}>
+          {VOICE_LANGUAGES.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+        </select>
+      </label>
+    </div>
+  );
 
   return (
     <>
@@ -137,8 +206,12 @@ export default function InterviewRoom() {
           <ul className="bullets">
             <li>Take your time. There's no timer on each question.</li>
             <li>Give concrete examples from your own work where you can.</li>
+            {dictation.supported
+              ? <li>Speak or type your answers. You can edit the text before you send it. Only the text is sent to HireAI, but your browser may use its own online speech service to recognise your voice.</li>
+              : <li>Type your answers. Voice answers are not available in this browser; try Chrome or Edge if you would like to speak.</li>}
             <li>If you lose connection, come back to this page and you'll pick up where you left off.</li>
           </ul>
+          {voiceSettings}
           <button className="btn btn-primary btn-lg" disabled={thinking} onClick={() => { setThinking(true); send('START'); }}>
             {thinking ? 'Preparing first question…' : 'Begin interview'}
           </button>
@@ -153,6 +226,7 @@ export default function InterviewRoom() {
                 <span>Question {Math.min(n, total)} of {total}{state?.category && phase === 'live' ? ` · ${humanize(state.category)}` : ''}</span>
                 {phase === 'live' && <button className="link-btn" onClick={finishEarly}>End interview</button>}
               </div>
+              {phase === 'live' && voiceSettings}
               <div className="scorebar-track"><div className="scorebar-fill fill-accent" style={{ width: `${phase === 'completed' ? 100 : ((n - 1) / total) * 100}%` }} /></div>
             </div>
           )}
@@ -161,17 +235,34 @@ export default function InterviewRoom() {
               <div key={i} className={`bubble bubble-${m.from}`}>
                 {m.from === 'ai' && m.category && <div className="bubble-tag">{humanize(m.category)}</div>}
                 <div className="prewrap">{m.text}</div>
+                {m === question && speaker.supported && (
+                  <button type="button" className="link-btn voice-replay" disabled={dictation.listening}
+                    onClick={() => (speaker.speaking ? stopSpeaking() : speak(m.text, lang))}>
+                    <Icon name={speaker.speaking ? 'stop' : 'volume'} size={14} /> {speaker.speaking ? 'Stop reading' : 'Read aloud'}
+                  </button>
+                )}
               </div>
             ))}
             {thinking && <div className="bubble bubble-ai typing"><span /><span /><span /></div>}
             <div ref={bottomRef} />
           </div>
+          {phase === 'live' && (dictation.listening || dictation.interim || dictation.error) && (
+            <div className={`voice-status ${dictation.error ? 'voice-status-error' : ''}`} role="status">
+              {dictation.error ?? <><span className="voice-dot" /> {dictation.interim || 'Listening… speak your answer'}</>}
+            </div>
+          )}
           {phase === 'live' && (
             <form className="chat-input" onSubmit={submitAnswer}>
-              <textarea rows={4} value={answer} placeholder="Type your answer… (Ctrl+Enter to send)"
-                onChange={e => setAnswer(e.target.value)} maxLength={10000}
+              <textarea rows={4} value={answer} placeholder={dictation.supported ? 'Speak or type your answer… (Ctrl+Enter to send)' : 'Type your answer… (Ctrl+Enter to send)'}
+                onChange={e => setAnswer(e.target.value)} maxLength={MAX_ANSWER}
                 onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitAnswer(e); }} />
-              <button className="btn btn-primary" disabled={!answer.trim() || thinking}>Send</button>
+              {dictation.supported && (
+                <button type="button" className={`btn voice-mic ${dictation.listening ? 'is-listening' : ''}`}
+                  disabled={thinking && !dictation.listening} onClick={toggleMic}>
+                  <Icon name={dictation.listening ? 'stop' : 'mic'} /> {dictation.listening ? 'Stop' : 'Speak'}
+                </button>
+              )}
+              <button className="btn btn-primary" disabled={!(answer.trim() || dictation.interim) || thinking}>Send</button>
             </form>
           )}
         </div>
